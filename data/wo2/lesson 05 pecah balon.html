@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Balon Hanzi 🎈 - 50 Soal</title>
+    <style>
+        /* ----- RESET & GLOBAL ----- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Poppins', system-ui, sans-serif;
+            background: linear-gradient(180deg, #0b3a6b 0%, #1a6b8a 40%, #4aa3c2 70%, #87ceeb 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            user-select: none;
+            touch-action: manipulation;
+        }
+
+        .game-wrapper {
+            width: 100%;
+            max-width: 880px;
+            height: 100vh;
+            max-height: 760px;
+            background: linear-gradient(180deg, #1a5276 0%, #2e86c1 40%, #85c1e9 80%, #aed6f1 100%);
+            border-radius: 32px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+            position: relative;
+            overflow: hidden;
+            margin: 12px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ----- HUD ----- */
+        .hud {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 20px;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(6px);
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+            flex-shrink: 0;
+            z-index: 10;
+            border-radius: 32px 32px 0 0;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .hud-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: white;
+            font-weight: 600;
+            font-size: 0.95rem;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+        }
+
+        .hud-item .icon {
+            font-size: 1.2rem;
+        }
+        .hud-item .value {
+            font-size: 1.2rem;
+            min-width: 28px;
+            text-align: center;
+        }
+
+        .lives-container {
+            display: flex;
+            gap: 3px;
+        }
+        .lives-container .heart {
+            font-size: 1.4rem;
+            transition: all 0.3s ease;
+        }
+        .lives-container .heart.lost {
+            opacity: 0.2;
+            transform: scale(0.7);
+            filter: grayscale(1);
+        }
+
+        .progress-hud {
+            background: rgba(255, 255, 255, 0.12);
+            padding: 4px 14px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+        }
+
+        /* ----- BALLOON AREA ----- */
+        .balloon-area {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            z-index: 5;
+            min-height: 0;
+            border-radius: 0 0 32px 32px;
+        }
+
+        /* ----- BALLOON STYLING ----- */
+        .balloon {
+            position: absolute;
+            width: 74px;
+            height: 94px;
+            cursor: pointer;
+            z-index: 6;
+            transition: transform 0.1s ease;
+            touch-action: manipulation;
+            will-change: transform, top, left;
+            pointer-events: auto;
+        }
+
+        .balloon:hover {
+            transform: scale(1.08);
+            z-index: 7;
+        }
+
+        .balloon-body {
+            width: 100%;
+            height: 88%;
+            border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+            font-weight: 700;
+            color: #fff;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+            position: relative;
+            box-shadow:
+                inset -6px -10px 20px rgba(0, 0, 0, 0.15),
+                inset 8px 8px 30px rgba(255, 255, 255, 0.4),
+                0 6px 20px rgba(0, 0, 0, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.15s ease;
+            letter-spacing: 1px;
+            background: radial-gradient(ellipse at 30% 25%, rgba(255, 255, 255, 0.7) 0%, var(--balloon-color) 80%);
+        }
+
+        .balloon-body::before {
+            content: '';
+            position: absolute;
+            top: 14%;
+            left: 20%;
+            width: 30%;
+            height: 25%;
+            background: radial-gradient(ellipse, rgba(255, 255, 255, 0.6) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .balloon-knot {
+            width: 18%;
+            height: 8%;
+            background: var(--knot-color, #8d6e63);
+            margin: -2px auto 0;
+            clip-path: polygon(20% 0%, 80% 0%, 100% 100%, 0% 100%);
+            position: relative;
+            z-index: 1;
+        }
+
+        .balloon-string {
+            width: 2px;
+            height: 32px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.1));
+            margin: 0 auto;
+            position: relative;
+            border-radius: 2px;
+        }
+
+        .balloon-string::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .balloon.popping .balloon-body {
+            animation: pop 0.4s ease forwards;
+        }
+        @keyframes pop {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            30% {
+                transform: scale(1.7);
+                opacity: 0.9;
+            }
+            100% {
+                transform: scale(0);
+                opacity: 0;
+            }
+        }
+
+        .balloon.wrong .balloon-body {
+            animation: shake 0.45s ease;
+        }
+        @keyframes shake {
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+            20% {
+                transform: translateX(-14px) rotate(-5deg);
+            }
+            40% {
+                transform: translateX(14px) rotate(5deg);
+            }
+            60% {
+                transform: translateX(-8px);
+            }
+            80% {
+                transform: translateX(8px);
+            }
+        }
+
+        .balloon.wrong .balloon-body {
+            background: radial-gradient(ellipse at 30% 25%, rgba(255, 200, 200, 0.7) 0%, #e74c3c 80%) !important;
+            border-color: #c0392b;
+        }
+
+        .balloon.correct .balloon-body {
+            animation: correctPop 0.5s ease forwards;
+        }
+        @keyframes correctPop {
+            0% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.6);
+            }
+            30% {
+                transform: scale(1.4);
+                box-shadow: 0 0 50px 25px rgba(46, 204, 113, 0.5);
+            }
+            100% {
+                transform: scale(0);
+                opacity: 0;
+            }
+        }
+
+        .balloon.fade-out {
+            transition: all 0.25s ease;
+            opacity: 0 !important;
+            transform: scale(0.3) !important;
+            pointer-events: none !important;
+        }
+
+        /* ----- MEANING BAR (tanpa hint) ----- */
+        .meaning-bar {
+            position: absolute;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.72);
+            backdrop-filter: blur(12px);
+            padding: 14px 32px;
+            border-radius: 60px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            z-index: 20;
+            text-align: center;
+            min-width: 44%;
+            max-width: 92%;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .meaning-bar .label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: rgba(255, 255, 255, 0.4);
+            font-weight: 600;
+        }
+
+        .meaning-bar .meaning-text {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #fff;
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+            margin-top: 2px;
+            line-height: 1.3;
+            min-height: 2.8rem;
+        }
+
+        .meaning-bar .meaning-text .sub {
+            font-weight: 400;
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.35);
+            display: block;
+            margin-top: 2px;
+        }
+
+        /* ----- FEEDBACK ----- */
+        .feedback {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 30;
+            font-size: 4.2rem;
+            font-weight: 800;
+            pointer-events: none;
+            opacity: 0;
+            transition: none;
+            text-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+        .feedback.show {
+            animation: feedbackPop 0.7s ease forwards;
+        }
+        @keyframes feedbackPop {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.3);
+            }
+            30% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1.3);
+            }
+            60% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -70%) scale(1);
+            }
+        }
+
+        .feedback.correct {
+            color: #2ecc71;
+        }
+        .feedback.wrong {
+            color: #e74c3c;
+        }
+        .feedback.timeout {
+            color: #f39c12;
+        }
+
+        /* ----- GAME OVER OVERLAY ----- */
+        .game-over-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.78);
+            backdrop-filter: blur(10px);
+            z-index: 50;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            border-radius: 32px;
+            color: white;
+            text-align: center;
+        }
+
+        .game-over-overlay.active {
+            display: flex;
+        }
+
+        .game-over-overlay .go-title {
+            font-size: 2.8rem;
+            font-weight: 800;
+            margin-bottom: 4px;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+        }
+        .game-over-overlay .go-sub {
+            font-size: 1.1rem;
+            opacity: 0.8;
+            margin-bottom: 6px;
+        }
+        .game-over-overlay .go-score {
+            font-size: 3.8rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #f1c40f, #e67e22);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 4px 0;
+        }
+        .game-over-overlay .go-stats {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 6px;
+        }
+        .game-over-overlay .go-detail {
+            font-size: 0.95rem;
+            opacity: 0.6;
+            margin-bottom: 18px;
+        }
+
+        .btn-restart {
+            padding: 14px 48px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            border: none;
+            border-radius: 60px;
+            background: linear-gradient(135deg, #f1c40f, #e67e22);
+            color: #1a1a2e;
+            cursor: pointer;
+            box-shadow: 0 8px 30px rgba(241, 196, 15, 0.3);
+            transition: all 0.25s ease;
+            touch-action: manipulation;
+        }
+        .btn-restart:hover {
+            transform: scale(1.05);
+            box-shadow: 0 12px 40px rgba(241, 196, 15, 0.5);
+        }
+        .btn-restart:active {
+            transform: scale(0.95);
+        }
+
+        /* ----- CLOUDS ----- */
+        .cloud {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.04);
+            font-size: 6rem;
+            pointer-events: none;
+            z-index: 1;
+            animation: floatCloud 30s linear infinite;
+        }
+        .cloud:nth-child(1) {
+            top: 10%;
+            left: -10%;
+            animation-duration: 35s;
+            font-size: 8rem;
+        }
+        .cloud:nth-child(2) {
+            top: 40%;
+            right: -5%;
+            animation-duration: 28s;
+            font-size: 5rem;
+            animation-delay: -10s;
+        }
+        .cloud:nth-child(3) {
+            bottom: 20%;
+            left: 5%;
+            animation-duration: 40s;
+            font-size: 7rem;
+            animation-delay: -20s;
+        }
+        @keyframes floatCloud {
+            0% {
+                transform: translateX(0);
+            }
+            100% {
+                transform: translateX(120vw);
+            }
+        }
+
+        /* ----- RESPONSIVE ----- */
+        @media (max-width: 680px) {
+            .game-wrapper {
+                max-height: 100vh;
+                border-radius: 0;
+                margin: 0;
+                height: 100vh;
+                max-width: 100%;
+            }
+            .hud {
+                padding: 8px 12px;
+                border-radius: 0;
+                gap: 4px;
+            }
+            .hud-item {
+                font-size: 0.7rem;
+                gap: 3px;
+            }
+            .hud-item .icon {
+                font-size: 0.85rem;
+            }
+            .hud-item .value {
+                font-size: 0.85rem;
+                min-width: 16px;
+            }
+            .lives-container .heart {
+                font-size: 1rem;
+            }
+            .progress-hud {
+                font-size: 0.65rem;
+                padding: 2px 8px;
+            }
+
+            .balloon {
+                width: 52px;
+                height: 68px;
+            }
+            .balloon-body {
+                font-size: 13px;
+            }
+            .balloon-string {
+                height: 20px;
+            }
+
+            .meaning-bar {
+                bottom: 10px;
+                padding: 8px 14px;
+                min-width: 85%;
+                max-width: 96%;
+            }
+            .meaning-bar .meaning-text {
+                font-size: 1.2rem;
+                min-height: 2rem;
+            }
+            .meaning-bar .label {
+                font-size: 0.5rem;
+            }
+
+            .game-over-overlay .go-title {
+                font-size: 1.8rem;
+            }
+            .game-over-overlay .go-score {
+                font-size: 2.6rem;
+            }
+            .btn-restart {
+                padding: 10px 24px;
+                font-size: 0.95rem;
+            }
+            .feedback {
+                font-size: 2.8rem;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .balloon {
+                width: 40px;
+                height: 54px;
+            }
+            .balloon-body {
+                font-size: 10px;
+            }
+            .balloon-string {
+                height: 14px;
+            }
+            .meaning-bar .meaning-text {
+                font-size: 0.95rem;
+                min-height: 1.6rem;
+            }
+            .meaning-bar {
+                padding: 6px 10px;
+                min-width: 92%;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-wrapper" id="gameWrapper">
+
+        <div class="cloud">☁️</div>
+        <div class="cloud">☁️</div>
+        <div class="cloud">☁️</div>
+
+        <!-- HUD -->
+        <div class="hud">
+            <div class="hud-item">
+                <span class="icon">🎯</span>
+                <span class="value" id="scoreDisplay">0</span>
+            </div>
+            <div class="hud-item progress-hud">
+                <span id="questionCounter">1</span>/<span id="totalQuestions">50</span>
+            </div>
+            <div class="hud-item">
+                <span class="icon">✅</span>
+                <span class="value" id="correctDisplay">0</span>
+                <span style="opacity:0.4;margin:0 2px;">/</span>
+                <span class="value" id="wrongDisplay">0</span>
+            </div>
+            <div class="hud-item">
+                <div class="lives-container" id="livesContainer"></div>
+            </div>
+        </div>
+
+        <!-- Balloon Area -->
+        <div class="balloon-area" id="balloonArea">
+
+            <!-- Feedback -->
+            <div class="feedback" id="feedback"></div>
+
+            <!-- Meaning Bar -->
+            <div class="meaning-bar" id="meaningBar">
+                <div class="label">🎈 Pilih balon dengan aksara yang tepat!</div>
+                <div class="meaning-text" id="meaningText">
+                    <span id="meaningWord">—</span>
+                    <span class="sub" id="meaningSub">Cari aksara yang sesuai</span>
+                </div>
+            </div>
+
+            <!-- Game Over -->
+            <div class="game-over-overlay" id="gameOverOverlay">
+                <div class="go-title" id="resultTitle">🏁 Selesai!</div>
+                <div class="go-sub">Hasil akhir</div>
+                <div class="go-score" id="finalScore">0%</div>
+                <div class="go-stats" id="finalStats">✅ 0 benar · ❌ 0 salah</div>
+                <div class="go-detail" id="finalDetail">dari 50 soal</div>
+                <button class="btn-restart" id="restartBtn">🔄 Main Lagi</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        //  VOCABULARY DATA (dari KOSAKATA LESSON 5)
+        // ============================================================
+        const VOCAB = [
+            { hanzi: "爸爸", pinyin: "bàba", arti: "ayah" },
+            { hanzi: "吧", pinyin: "ba", arti: "partikel ajakan (ayo, kan)" },
+            { hanzi: "别", pinyin: "bié", arti: "jangan" },
+            { hanzi: "不", pinyin: "bù", arti: "tidak" },
+            { hanzi: "吃", pinyin: "chī", arti: "makan" },
+            { hanzi: "出", pinyin: "chū", arti: "keluar" },
+            { hanzi: "出来", pinyin: "chūlái", arti: "keluar ke sini (menuju pembicara)" },
+            { hanzi: "出去", pinyin: "chūqù", arti: "keluar ke sana (menjauh dari pembicara)" },
+            { hanzi: "到", pinyin: "dào", arti: "sampai" },
+            { hanzi: "的", pinyin: "de", arti: "partikel kepemilikan / penekanan" },
+            { hanzi: "等", pinyin: "děng", arti: "menunggu" },
+            { hanzi: "点", pinyin: "diǎn", arti: "jam (waktu)" },
+            { hanzi: "点儿", pinyin: "diǎnr", arti: "sedikit (kata bantu)" },
+            { hanzi: "第一次", pinyin: "dì-yī cì", arti: "pertama kali" },
+            { hanzi: "电影", pinyin: "diànyǐng", arti: "film" },
+            { hanzi: "地点", pinyin: "dìdiǎn", arti: "tempat" },
+            { hanzi: "东西", pinyin: "dōngxi", arti: "barang" },
+            { hanzi: "都", pinyin: "dōu", arti: "semua" },
+            { hanzi: "多", pinyin: "duō", arti: "banyak" },
+            { hanzi: "饭", pinyin: "fàn", arti: "nasi; makanan" },
+            { hanzi: "饭店", pinyin: "fàndiàn", arti: "restoran" },
+            { hanzi: "方向", pinyin: "fāngxiàng", arti: "arah" },
+            { hanzi: "跟", pinyin: "gēn", arti: "dengan; mengikuti" },
+            { hanzi: "公司", pinyin: "gōngsī", arti: "perusahaan" },
+            { hanzi: "过", pinyin: "guò", arti: "melewati; penanda pengalaman" },
+            { hanzi: "过来", pinyin: "guòlái", arti: "datang ke sini" },
+            { hanzi: "过去", pinyin: "guòqù", arti: "pergi ke sana" },
+            { hanzi: "国", pinyin: "guó", arti: "negara" },
+            { hanzi: "还", pinyin: "hái", arti: "masih" },
+            { hanzi: "孩子", pinyin: "háizi", arti: "anak" },
+            { hanzi: "好", pinyin: "hǎo", arti: "baik; selesai" },
+            { hanzi: "喝", pinyin: "hē", arti: "minum" },
+            { hanzi: "很", pinyin: "hěn", arti: "sangat" },
+            { hanzi: "回", pinyin: "huí", arti: "kembali" },
+            { hanzi: "回来", pinyin: "huílái", arti: "kembali ke sini" },
+            { hanzi: "回去", pinyin: "huíqù", arti: "kembali ke sana" },
+            { hanzi: "家", pinyin: "jiā", arti: "rumah" },
+            { hanzi: "叫", pinyin: "jiào", arti: "memanggil" },
+            { hanzi: "教室", pinyin: "jiàoshì", arti: "ruang kelas" },
+            { hanzi: "姐", pinyin: "jiě", arti: "kakak perempuan" },
+            { hanzi: "进", pinyin: "jìn", arti: "masuk" },
+            { hanzi: "进来", pinyin: "jìnlái", arti: "masuk ke sini" },
+            { hanzi: "进去", pinyin: "jìnqù", arti: "masuk ke sana" },
+            { hanzi: "介绍", pinyin: "jièshào", arti: "memperkenalkan" },
+            { hanzi: "酒店", pinyin: "jiǔdiàn", arti: "hotel" },
+            { hanzi: "就", pinyin: "jiù", arti: "lalu; justru (penegas)" },
+            { hanzi: "开", pinyin: "kāi", arti: "membuka; mengemudi" },
+            { hanzi: "看", pinyin: "kàn", arti: "melihat" },
+            { hanzi: "可以", pinyin: "kěyǐ", arti: "bisa; boleh" },
+            { hanzi: "客气", pinyin: "kèqi", arti: "sopan" },
+            { hanzi: "快", pinyin: "kuài", arti: "cepat" },
+            { hanzi: "来", pinyin: "lái", arti: "datang" },
+            { hanzi: "了", pinyin: "le", arti: "partikel aspek (perubahan/selesai)" },
+            { hanzi: "礼物", pinyin: "lǐwù", arti: "hadiah" },
+            { hanzi: "吗", pinyin: "ma", arti: "partikel tanya (ya/tidak)" },
+            { hanzi: "妈妈", pinyin: "māma", arti: "ibu" },
+            { hanzi: "买", pinyin: "mǎi", arti: "membeli" },
+            { hanzi: "没", pinyin: "méi", arti: "tidak ada; belum" },
+            { hanzi: "没事", pinyin: "méishì", arti: "tidak apa" },
+            { hanzi: "们", pinyin: "men", arti: "penanda jamak (untuk orang)" },
+            { hanzi: "名词", pinyin: "míngcí", arti: "kata benda" },
+            { hanzi: "拿", pinyin: "ná", arti: "mengambil" },
+            { hanzi: "奶奶", pinyin: "nǎinai", arti: "nenek" },
+            { hanzi: "奶茶", pinyin: "nǎichá", arti: "minuman teh susu" },
+            { hanzi: "呢", pinyin: "ne", arti: "partikel tanya (untuk pertanyaan non-ya/tidak)" },
+            { hanzi: "你", pinyin: "nǐ", arti: "kamu" },
+            { hanzi: "你们", pinyin: "nǐmen", arti: "kalian" },
+            { hanzi: "朋友", pinyin: "péngyou", arti: "teman" },
+            { hanzi: "苹果", pinyin: "píngguǒ", arti: "apel" },
+            { hanzi: "起来", pinyin: "qǐlái", arti: "bangun; naik ke sini" },
+            { hanzi: "请", pinyin: "qǐng", arti: "mempersilakan" },
+            { hanzi: "钱", pinyin: "qián", arti: "uang" },
+            { hanzi: "前边", pinyin: "qiánbiān", arti: "depan (di sisi depan)" },
+            { hanzi: "前面", pinyin: "qiánmiàn", arti: "depan (di hadapan)" },
+            { hanzi: "去", pinyin: "qù", arti: "pergi" },
+            { hanzi: "人", pinyin: "rén", arti: "orang" },
+            { hanzi: "上", pinyin: "shàng", arti: "naik" },
+            { hanzi: "上来", pinyin: "shànglái", arti: "naik ke sini" },
+            { hanzi: "上去", pinyin: "shàngqù", arti: "naik ke sana" },
+            { hanzi: "商场", pinyin: "shāngchǎng", arti: "pusat perbelanjaan" },
+            { hanzi: "时间", pinyin: "shíjiān", arti: "waktu" },
+            { hanzi: "是", pinyin: "shì", arti: "adalah" },
+            { hanzi: "事物", pinyin: "shìwù", arti: "benda, hal" },
+            { hanzi: "手", pinyin: "shǒu", arti: "tangan" },
+            { hanzi: "书店", pinyin: "shūdiàn", arti: "toko buku" },
+            { hanzi: "水果", pinyin: "shuǐguǒ", arti: "buah" },
+            { hanzi: "说", pinyin: "shuō", arti: "berkata" },
+            { hanzi: "送", pinyin: "sòng", arti: "mengantar; memberi" },
+            { hanzi: "所以", pinyin: "suǒyǐ", arti: "jadi, oleh karena itu" },
+            { hanzi: "他", pinyin: "tā", arti: "dia (laki-laki)" },
+            { hanzi: "她", pinyin: "tā", arti: "dia (perempuan)" },
+            { hanzi: "他们", pinyin: "tāmen", arti: "mereka (laki-laki/campuran)" },
+            { hanzi: "太", pinyin: "tài", arti: "terlalu" },
+            { hanzi: "外面", pinyin: "wàimiàn", arti: "di luar" },
+            { hanzi: "晚", pinyin: "wǎn", arti: "terlambat" },
+            { hanzi: "晚饭", pinyin: "wǎnfàn", arti: "makan malam" },
+            { hanzi: "我", pinyin: "wǒ", arti: "saya" },
+            { hanzi: "我们", pinyin: "wǒmen", arti: "kami/kita" },
+            { hanzi: "下", pinyin: "xià", arti: "turun" },
+            { hanzi: "下来", pinyin: "xiàlái", arti: "turun ke sini" },
+            { hanzi: "下去", pinyin: "xiàqù", arti: "turun ke sana" },
+            { hanzi: "下面", pinyin: "xiàmiàn", arti: "di bawah" },
+            { hanzi: "洗", pinyin: "xǐ", arti: "mencuci" },
+            { hanzi: "想", pinyin: "xiǎng", arti: "ingin; berpikir" },
+            { hanzi: "学生", pinyin: "xuésheng", arti: "murid, pelajar" },
+            { hanzi: "要", pinyin: "yào", arti: "mau; ingin" },
+            { hanzi: "爷爷", pinyin: "yéye", arti: "kakek" },
+            { hanzi: "已经", pinyin: "yǐjīng", arti: "sudah" },
+            { hanzi: "一会儿", pinyin: "yīhuìr", arti: "sebentar" },
+            { hanzi: "因为", pinyin: "yīnwèi", arti: "karena" },
+            { hanzi: "有", pinyin: "yǒu", arti: "ada" },
+            { hanzi: "在", pinyin: "zài", arti: "di (preposisi)" },
+            { hanzi: "再", pinyin: "zài", arti: "lagi (akan datang)" },
+            { hanzi: "找", pinyin: "zhǎo", arti: "mencari" },
+            { hanzi: "这", pinyin: "zhè", arti: "ini" },
+            { hanzi: "这么", pinyin: "zhème", arti: "begitu, segini" },
+            { hanzi: "真", pinyin: "zhēn", arti: "sungguh, sangat" },
+            { hanzi: "准备", pinyin: "zhǔnbèi", arti: "mempersiapkan" },
+            { hanzi: "自己", pinyin: "zìjǐ", arti: "sendiri" },
+            { hanzi: "走", pinyin: "zǒu", arti: "berjalan; pergi" }
+        ];
+
+        // ============================================================
+        //  CONSTANTS
+        // ============================================================
+        const TOTAL_QUESTIONS = 50;
+        const MAX_LIVES = 5;
+        const OPTIONS_COUNT = 6; // 1 correct + 5 distractors
+
+        // ============================================================
+        //  GAME STATE
+        // ============================================================
+        const state = {
+            score: 0,
+            lives: MAX_LIVES,
+            correctCount: 0,
+            wrongCount: 0,
+            currentQuestion: 0,
+            questions: [],
+            isPlaying: false,
+            isProcessing: false,
+            balloonIdCounter: 0,
+            activeBalloons: [],
+            currentEntry: null,
+            currentOptions: [],
+            animationId: null,
+            gameEnded: false,
+            time: 0,
+        };
+
+        // ============================================================
+        //  DOM REFS
+        // ============================================================
+        const $ = id => document.getElementById(id);
+        const area = $('balloonArea');
+        const scoreDisplay = $('scoreDisplay');
+        const correctDisplay = $('correctDisplay');
+        const wrongDisplay = $('wrongDisplay');
+        const questionCounter = $('questionCounter');
+        const totalQuestionsEl = $('totalQuestions');
+        const livesContainer = $('livesContainer');
+        const meaningWord = $('meaningWord');
+        const meaningSub = $('meaningSub');
+        const feedbackEl = $('feedback');
+        const gameOverOverlay = $('gameOverOverlay');
+        const finalScore = $('finalScore');
+        const finalStats = $('finalStats');
+        const finalDetail = $('finalDetail');
+        const resultTitle = $('resultTitle');
+        const restartBtn = $('restartBtn');
+
+        // ============================================================
+        //  BALLOON COLORS
+        // ============================================================
+        const BALLOON_COLORS = [
+            '#e74c3c', '#e67e22', '#f1c40f', '#2ecc71',
+            '#3498db', '#8e44ad', '#1abc9c', '#e84393',
+            '#00b894', '#6c5ce7', '#fd79a8', '#0984e3',
+            '#00cec9', '#fdcb6e', '#e17055', '#a29bfe'
+        ];
+
+        function getRandomColor() {
+            return BALLOON_COLORS[Math.floor(Math.random() * BALLOON_COLORS.length)];
+        }
+
+        function darkenColor(hex, amount) {
+            let r = parseInt(hex.slice(1, 3), 16);
+            let g = parseInt(hex.slice(3, 5), 16);
+            let b = parseInt(hex.slice(5, 7), 16);
+            r = Math.max(0, r - amount);
+            g = Math.max(0, g - amount);
+            b = Math.max(0, b - amount);
+            return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
+        }
+
+        function shuffle(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // ============================================================
+        //  VOCABULARY BY LENGTH
+        // ============================================================
+        function getVocabByLength(len) {
+            return VOCAB.filter(v => v.hanzi.length === len);
+        }
+
+        // ============================================================
+        //  BUILD SIMILARITY MAP (per karakter)
+        // ============================================================
+        function buildSimilarityMap() {
+            const map = new Map();
+            const allChars = new Set();
+            VOCAB.forEach(v => {
+                for (const ch of v.hanzi) {
+                    allChars.add(ch);
+                }
+            });
+
+            for (const ch of allChars) {
+                map.set(ch, new Set());
+            }
+
+            // Kelompok radikal
+            const groups = [
+                ['吃', '喝', '叫', '吗', '呢', '吧', '回', '味', '哈', '唱', '响', '呀'],
+                ['你', '他', '她', '们', '什', '做', '住', '位', '体', '信', '伴', '佳'],
+                ['洗', '海', '江', '河', '没', '法', '波', '浪', '清', '深', '湖', '洋'],
+                ['找', '拿', '打', '拉', '拍', '把', '接', '指', '握', '提', '抱', '推'],
+                ['说', '请', '谢', '课', '话', '读', '记', '认', '识', '语', '讲', '谈'],
+                ['林', '森', '树', '村', '校', '样', '根', '桥', '杯', '板', '材', '枝'],
+                ['时', '间', '明', '星', '春', '早', '晚', '晴', '暗', '旧', '晨', '昏'],
+                ['有', '朋', '服', '期', '望', '胜', '胖', '腰', '腿', '脑', '肌', '肤'],
+                ['想', '意', '思', '忙', '怕', '快', '情', '惊', '惜', '愿', '念', '急'],
+                ['过', '这', '还', '进', '送', '远', '近', '边', '通', '连', '返', '迷'],
+                ['花', '草', '茶', '菜', '药', '苏', '节', '苗', '英', '荷', '莲', '菊'],
+                ['给', '经', '结', '红', '绿', '细', '纸', '线', '组', '织', '终', '约'],
+                ['现', '玩', '球', '理', '珍', '珠', '班', '琴', '环', '玲', '琅', '瑜'],
+                ['妈', '姐', '奶', '妹', '姑', '娘', '婆', '姨', '娃', '好', '如', '妙'],
+                ['饭', '饮', '饿', '饱', '饼', '饺', '包', '餐', '馆', '养', '饲', '馋'],
+                ['家', '安', '定', '实', '宝', '客', '室', '宿', '宾', '宜', '宁', '宅'],
+                ['间', '问', '闻', '闲', '闹', '闷', '阁', '阔', '开', '关', '闭', '闪'],
+                ['那', '都', '阳', '阴', '队', '院', '险', '防', '阻', '邻', '陆', '陈'],
+                ['财', '货', '贫', '购', '费', '贵', '赏', '负', '贸', '贷', '资', '赚'],
+                ['钱', '针', '银', '铜', '铁', '铅', '锅', '错', '锤', '钟', '钢', '锐'],
+                ['灯', '烟', '炮', '炸', '烧', '烤', '热', '熟', '烛', '烂', '烘', '燃'],
+                ['看', '眼', '睛', '睡', '眠', '盼', '着', '瞧', '盯', '瞄', '眨', '眩'],
+                ['男', '界', '思', '胃', '甲', '由', '申', '电', '画', '留', '畏', '畔'],
+                ['站', '亲', '新', '音', '童', '端', '产', '竖', '竟', '争', '竣', '竭'],
+                ['米', '饭', '粒', '粉', '糖', '糕', '粽', '精', '粮', '料', '粥', '糊'],
+                ['点', '热', '烈', '照', '然', '熊', '焦', '熟', '烹', '煮', '蒸', '煎'],
+                ['第', '笔', '算', '简', '答', '策', '管', '符', '箱', '笼', '策', '简'],
+                ['东', '西', '南', '北', '中', '外', '左', '右', '前', '后', '上', '下'],
+                ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '百', '千'],
+                ['大', '太', '天', '夫', '失', '夹', '夸', '夺', '奇', '牵', '奈', '奔'],
+                ['小', '少', '尔', '尖', '尘', '当', '肖', '尚', '省', '妙', '雀', '劳'],
+                ['人', '大', '个', '从', '众', '令', '全', '会', '合', '金', '舍', '余'],
+                ['口', '回', '四', '囚', '图', '园', '圆', '国', '团', '困', '因', '围'],
+                ['日', '目', '白', '百', '自', '首', '直', '真', '具', '且', '县', '旧'],
+                ['月', '有', '朋', '明', '期', '望', '胡', '湖', '朗', '朦', '胧', '腰'],
+                ['水', '永', '求', '录', '泰', '泉', '冰', '冬', '尽', '暴', '浪', '浮'],
+                ['火', '炎', '焱', '光', '晃', '辉', '煌', '耀', '灿', '烂', '炖', '灼'],
+                ['木', '本', '末', '未', '林', '森', '树', '权', '村', '机', '朵', '板'],
+                ['金', '全', '鑫', '鉴', '针', '钟', '钱', '银', '铁', '铜', '锡', '钧'],
+                ['土', '地', '址', '场', '块', '坚', '均', '坤', '坡', '坊', '坛', '坪'],
+                ['心', '必', '忘', '忍', '念', '思', '急', '怒', '恐', '恕', '患', '悠'],
+                ['手', '才', '扎', '打', '扑', '扔', '扣', '托', '执', '扩', '扫', '扬'],
+                ['足', '跑', '跳', '跟', '路', '踩', '蹲', '踢', '踏', '跃', '跨', '跪'],
+                ['言', '计', '订', '认', '让', '议', '记', '讲', '许', '设', '访', '诊'],
+                ['食', '饭', '饮', '饱', '饿', '馋', '饼', '饺', '餐', '馆', '养', '饲'],
+                ['衣', '补', '表', '袋', '装', '裤', '裙', '袖', '被', '袜', '裳', '裹'],
+                ['车', '轧', '轨', '轮', '软', '较', '辆', '输', '轻', '轿', '转', '轰'],
+                ['马', '闯', '冯', '驭', '驰', '驶', '驮', '驻', '骑', '骄', '验', '骤'],
+                ['鱼', '鲁', '鲜', '渔', '鳞', '鲤', '鲫', '鲸', '鲨', '鲈', '鲍', '鲟'],
+                ['鸟', '鸣', '鸡', '鸭', '鹅', '鸦', '鸩', '鹏', '鹤', '鹦', '鹉', '莺'],
+                ['龙', '庞', '宠', '袭', '龚', '笼', '聋', '垄', '珑', '栊', '泷', '庞'],
+            ];
+
+            // Isi map
+            for (const group of groups) {
+                const valid = group.filter(ch => allChars.has(ch));
+                if (valid.length < 2) continue;
+                for (const ch of valid) {
+                    for (const other of valid) {
+                        if (ch !== other) {
+                            map.get(ch).add(other);
+                        }
+                    }
+                }
+            }
+
+            // Fallback: untuk karakter yang tidak punya group
+            for (const ch of allChars) {
+                if (map.get(ch).size === 0) {
+                    const others = Array.from(allChars).filter(c => c !== ch);
+                    shuffle(others);
+                    for (let i = 0; i < Math.min(8, others.length); i++) {
+                        map.get(ch).add(others[i]);
+                    }
+                }
+            }
+
+            return map;
+        }
+
+        const similarityMap = buildSimilarityMap();
+
+        // ============================================================
+        //  GET SIMILAR CHARACTERS (dengan filter panjang)
+        // ============================================================
+        function getSimilarChars(hanzi, count = 5) {
+            const targetLen = hanzi.length;
+            const similar = Array.from(similarityMap.get(hanzi) || new Set());
+
+            // Filter berdasarkan panjang yang sama
+            let filtered = similar.filter(ch => ch.length === targetLen);
+
+            // Tambahkan dari vocabulary jika kurang
+            const vocabPool = VOCAB
+                .filter(v => v.hanzi.length === targetLen && v.hanzi !== hanzi)
+                .map(v => v.hanzi);
+
+            // Gabungkan, hilangkan duplikat
+            const combined = [...new Set([...filtered, ...vocabPool])];
+            shuffle(combined);
+
+            // Ambil sebanyak count
+            const result = [];
+            const used = new Set([hanzi]);
+            for (const ch of combined) {
+                if (!used.has(ch) && result.length < count) {
+                    result.push(ch);
+                    used.add(ch);
+                }
+                if (result.length >= count) break;
+            }
+
+            // Jika masih kurang, ambil random dari vocabulary dengan panjang sama
+            if (result.length < count) {
+                const extra = VOCAB
+                    .filter(v => v.hanzi.length === targetLen && !used.has(v.hanzi))
+                    .map(v => v.hanzi);
+                shuffle(extra);
+                for (const ch of extra) {
+                    if (!used.has(ch) && result.length < count) {
+                        result.push(ch);
+                        used.add(ch);
+                    }
+                    if (result.length >= count) break;
+                }
+            }
+
+            return result;
+        }
+
+        // ============================================================
+        //  GENERATE QUESTIONS (50 soal acak)
+        // ============================================================
+        function generateQuestions() {
+            const questions = [];
+            const usedEntries = new Set();
+
+            // Acak vocabulary
+            const shuffledVocab = shuffle([...VOCAB]);
+
+            // Pilih 50 entri unik
+            let selected = [];
+            for (const v of shuffledVocab) {
+                const key = v.hanzi + '|' + v.arti;
+                if (!usedEntries.has(key)) {
+                    selected.push(v);
+                    usedEntries.add(key);
+                    if (selected.length >= TOTAL_QUESTIONS) break;
+                }
+            }
+
+            // Jika kurang, tambahkan dari awal
+            if (selected.length < TOTAL_QUESTIONS) {
+                for (const v of VOCAB) {
+                    const key = v.hanzi + '|' + v.arti;
+                    if (!usedEntries.has(key)) {
+                        selected.push(v);
+                        usedEntries.add(key);
+                        if (selected.length >= TOTAL_QUESTIONS) break;
+                    }
+                }
+            }
+
+            // Duplikat jika masih kurang
+            while (selected.length < TOTAL_QUESTIONS) {
+                const v = VOCAB[Math.floor(Math.random() * VOCAB.length)];
+                selected.push({ ...v, _dup: true });
+            }
+
+            // Buat soal untuk setiap entri
+            for (const entry of selected) {
+                const correct = entry.hanzi;
+                const distractors = getSimilarChars(correct, OPTIONS_COUNT - 1);
+
+                let options = [correct];
+                for (const d of distractors) {
+                    if (!options.includes(d)) {
+                        options.push(d);
+                        if (options.length >= OPTIONS_COUNT) break;
+                    }
+                }
+
+                // Jika masih kurang, tambahkan random dari vocabulary dengan panjang sama
+                if (options.length < OPTIONS_COUNT) {
+                    const len = correct.length;
+                    const fallback = VOCAB
+                        .filter(v => v.hanzi.length === len && !options.includes(v.hanzi))
+                        .map(v => v.hanzi);
+                    shuffle(fallback);
+                    for (const ch of fallback) {
+                        if (!options.includes(ch) && options.length < OPTIONS_COUNT) {
+                            options.push(ch);
+                        }
+                        if (options.length >= OPTIONS_COUNT) break;
+                    }
+                }
+
+                shuffle(options);
+
+                questions.push({
+                    entry: entry,
+                    correct: correct,
+                    options: options,
+                    correctIndex: options.indexOf(correct),
+                });
+            }
+
+            shuffle(questions);
+            return questions;
+        }
+
+        // ============================================================
+        //  RENDER LIVES
+        // ============================================================
+        function renderLives() {
+            let html = '';
+            for (let i = 0; i < MAX_LIVES; i++) {
+                const lost = i >= state.lives ? 'lost' : '';
+                html += `<span class="heart ${lost}">❤️</span>`;
+            }
+            livesContainer.innerHTML = html;
+        }
+
+        // ============================================================
+        //  UPDATE HUD
+        // ============================================================
+        function updateHUD() {
+            scoreDisplay.textContent = state.score;
+            correctDisplay.textContent = state.correctCount;
+            wrongDisplay.textContent = state.wrongCount;
+            const qNum = Math.min(state.currentQuestion + 1, TOTAL_QUESTIONS);
+            questionCounter.textContent = qNum;
+            totalQuestionsEl.textContent = TOTAL_QUESTIONS;
+            renderLives();
+        }
+
+        // ============================================================
+        //  SHOW FEEDBACK
+        // ============================================================
+        function showFeedback(type, message) {
+            feedbackEl.textContent = message || (type === 'correct' ? '✅ Benar!' : type === 'wrong' ? '❌ Salah!' : '⏰ Habis!');
+            feedbackEl.className = 'feedback ' + type + ' show';
+            clearTimeout(feedbackEl._timer);
+            feedbackEl._timer = setTimeout(() => {
+                feedbackEl.className = 'feedback';
+            }, 650);
+        }
+
+        // ============================================================
+        //  CLEAR BALLOONS (dengan atau tanpa animasi)
+        // ============================================================
+        function clearBalloons(instant = false) {
+            if (instant) {
+                state.activeBalloons.forEach(b => {
+                    if (b.el && b.el.parentNode) {
+                        b.el._resizeObserver?.disconnect();
+                        b.el.remove();
+                    }
+                });
+                state.activeBalloons = [];
+            } else {
+                // Fade out semua balon
+                state.activeBalloons.forEach(b => {
+                    if (b.el && b.el.parentNode) {
+                        b.el.classList.add('fade-out');
+                    }
+                });
+                setTimeout(() => {
+                    state.activeBalloons.forEach(b => {
+                        if (b.el && b.el.parentNode) {
+                            b.el._resizeObserver?.disconnect();
+                            b.el.remove();
+                        }
+                    });
+                    state.activeBalloons = [];
+                }, 300);
+            }
+        }
+
+        // ============================================================
+        //  SPAWN BALLOONS FOR CURRENT QUESTION
+        // ============================================================
+        function spawnBalloons() {
+            if (state.gameEnded) return;
+            if (state.currentQuestion >= TOTAL_QUESTIONS) {
+                endGame();
+                return;
+            }
+
+            const q = state.questions[state.currentQuestion];
+            state.currentEntry = q.entry;
+            state.currentOptions = q.options;
+
+            // Tampilkan arti (tanpa hint)
+            meaningWord.textContent = q.entry.arti;
+            meaningSub.textContent = `Pilih aksara yang tepat dari ${q.options.length} balon`;
+
+            // Bersihkan balon lama (instant)
+            clearBalloons(true);
+
+            const rect = area.getBoundingClientRect();
+            const width = area.clientWidth || rect.width || 600;
+            const height = area.clientHeight || rect.height || 500;
+
+            const balloonWidth = Math.min(68, width / 6.2);
+            const balloonHeight = balloonWidth * 1.28;
+
+            const count = q.options.length;
+            const totalWidth = count * balloonWidth * 1.2;
+            const startX = Math.max(8, (width - totalWidth) / 2);
+
+            // Buat balon untuk setiap option
+            q.options.forEach((hanzi, idx) => {
+                const isCorrect = (hanzi === q.correct);
+                const x = startX + idx * balloonWidth * 1.2 + balloonWidth * 0.1;
+                const y = height - 20 - Math.random() * 50;
+
+                const el = createBalloonElement(
+                    hanzi,
+                    x,
+                    y,
+                    isCorrect,
+                    q.entry
+                );
+                area.appendChild(el);
+
+                state.activeBalloons.push({
+                    id: state.balloonIdCounter++,
+                    el,
+                    hanzi: hanzi,
+                    isCorrect: isCorrect,
+                    baseX: x,
+                    x: x,
+                    y: y,
+                    speed: 0.35 + Math.random() * 0.55,
+                    phase: Math.random() * Math.PI * 2,
+                    amplitude: 18 + Math.random() * 30,
+                    alive: true,
+                    reachedTop: false,
+                    entry: q.entry,
+                });
+            });
+
+            // Mulai animasi jika belum
+            if (!state.animationId && state.isPlaying) {
+                animateBalloons();
+            }
+        }
+
+        // ============================================================
+        //  CREATE BALLOON ELEMENT
+        // ============================================================
+        function createBalloonElement(hanzi, x, y, isCorrect, entry) {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'balloon';
+            wrapper.style.left = x + 'px';
+            wrapper.style.top = y + 'px';
+
+            const color = getRandomColor();
+            const knotColor = darkenColor(color, 30);
+
+            const body = document.createElement('div');
+            body.className = 'balloon-body';
+            body.style.setProperty('--balloon-color', color);
+            body.textContent = hanzi;
+
+            const knot = document.createElement('div');
+            knot.className = 'balloon-knot';
+            knot.style.setProperty('--knot-color', knotColor);
+
+            const string = document.createElement('div');
+            string.className = 'balloon-string';
+
+            wrapper.appendChild(body);
+            wrapper.appendChild(knot);
+            wrapper.appendChild(string);
+
+            wrapper.dataset.hanzi = hanzi;
+            wrapper.dataset.correct = isCorrect ? 'true' : 'false';
+            wrapper.dataset.entryId = state.balloonIdCounter;
+
+            // Event handlers
+            const clickHandler = (e) => {
+                e.preventDefault();
+                handleBalloonClick(wrapper, isCorrect, entry);
+            };
+            wrapper.addEventListener('click', clickHandler);
+            wrapper.addEventListener('touchstart', clickHandler, { passive: false });
+
+            // Responsive sizing
+            const ro = new ResizeObserver(() => {
+                const w = area.clientWidth;
+                const size = Math.min(68, w / 6.2);
+                wrapper.style.width = size + 'px';
+                wrapper.style.height = size * 1.28 + 'px';
+                const b = wrapper.querySelector('.balloon-body');
+                if (b) b.style.fontSize = Math.max(10, size * 0.26) + 'px';
+            });
+            ro.observe(area);
+            wrapper._resizeObserver = ro;
+
+            // Initial size
+            const initSize = Math.min(68, (area.clientWidth || 600) / 6.2);
+            wrapper.style.width = initSize + 'px';
+            wrapper.style.height = initSize * 1.28 + 'px';
+            body.style.fontSize = Math.max(10, initSize * 0.26) + 'px';
+
+            return wrapper;
+        }
+
+        // ============================================================
+        //  ANIMATION LOOP (dengan gerakan ke samping)
+        // ============================================================
+        function animateBalloons() {
+            if (!state.isPlaying || state.gameEnded) {
+                state.animationId = null;
+                return;
+            }
+
+            state.time++;
+            const height = area.clientHeight || 500;
+            const toRemove = [];
+
+            state.activeBalloons.forEach(b => {
+                if (!b.alive) return;
+
+                // Gerakan ke atas
+                b.y -= b.speed * 0.65;
+
+                // Gerakan ke samping (sinus)
+                b.x = b.baseX + Math.sin(state.time * 0.035 + b.phase) * b.amplitude;
+
+                b.el.style.top = b.y + 'px';
+                b.el.style.left = b.x + 'px';
+
+                if (b.y < -140) {
+                    b.alive = false;
+                    b.reachedTop = true;
+                    toRemove.push(b);
+                }
+            });
+
+            // Handle escaped balloons
+            toRemove.forEach(b => {
+                if (b.el && b.el.parentNode) {
+                    b.el._resizeObserver?.disconnect();
+                    b.el.remove();
+                }
+                if (state.isPlaying && b.isCorrect && !state.gameEnded && !state.isProcessing) {
+                    // Balon benar lolos -> penalty
+                    handleWrongAnswer(b.entry);
+                }
+                state.activeBalloons = state.activeBalloons.filter(bb => bb.id !== b.id);
+            });
+
+            state.animationId = requestAnimationFrame(animateBalloons);
+        }
+
+        // ============================================================
+        //  HANDLE BALLOON CLICK
+        // ============================================================
+        function handleBalloonClick(el, isCorrect, entry) {
+            if (state.isProcessing || !state.isPlaying || state.gameEnded) return;
+            if (!el || !el.parentNode) return;
+
+            const balloonData = state.activeBalloons.find(b => b.el === el);
+            if (!balloonData || !balloonData.alive) return;
+
+            state.isProcessing = true;
+
+            // Hapus semua balon lain (instant)
+            const otherBalloons = state.activeBalloons.filter(b => b.id !== balloonData.id);
+            otherBalloons.forEach(b => {
+                if (b.el && b.el.parentNode) {
+                    b.el._resizeObserver?.disconnect();
+                    b.el.remove();
+                }
+                b.alive = false;
+            });
+            state.activeBalloons = state.activeBalloons.filter(b => b.id === balloonData.id);
+
+            if (isCorrect) {
+                // BENAR
+                balloonData.alive = false;
+                el.classList.add('correct');
+                state.score += 10;
+                state.correctCount++;
+                updateHUD();
+                showFeedback('correct', '✅ Benar! +10');
+                playPopSound(true);
+
+                setTimeout(() => {
+                    if (el.parentNode) {
+                        el._resizeObserver?.disconnect();
+                        el.remove();
+                    }
+                    state.activeBalloons = state.activeBalloons.filter(b => b.id !== balloonData.id);
+                    state.isProcessing = false;
+                    // Lanjut ke soal berikutnya
+                    if (!state.gameEnded) {
+                        state.currentQuestion++;
+                        updateHUD();
+                        if (state.currentQuestion < TOTAL_QUESTIONS) {
+                            spawnBalloons();
+                        } else {
+                            endGame();
+                        }
+                    }
+                }, 500);
+
+            } else {
+                // SALAH
+                balloonData.alive = false;
+                el.classList.add('wrong');
+                state.wrongCount++;
+                state.lives--;
+                if (state.lives < 0) state.lives = 0;
+                updateHUD();
+                showFeedback('wrong', '❌ Salah!');
+                playPopSound(false);
+
+                setTimeout(() => {
+                    if (el.parentNode) {
+                        el._resizeObserver?.disconnect();
+                        el.remove();
+                    }
+                    state.activeBalloons = state.activeBalloons.filter(b => b.id !== balloonData.id);
+                    state.isProcessing = false;
+
+                    if (state.lives <= 0) {
+                        endGame();
+                        return;
+                    }
+
+                    if (!state.gameEnded) {
+                        state.currentQuestion++;
+                        updateHUD();
+                        if (state.currentQuestion < TOTAL_QUESTIONS) {
+                            spawnBalloons();
+                        } else {
+                            endGame();
+                        }
+                    }
+                }, 450);
+            }
+        }
+
+        // ============================================================
+        //  HANDLE WRONG ANSWER (dari balon lolos)
+        // ============================================================
+        function handleWrongAnswer(entry) {
+            if (state.isProcessing || state.gameEnded) return;
+            state.isProcessing = true;
+
+            state.wrongCount++;
+            state.lives--;
+            if (state.lives < 0) state.lives = 0;
+            updateHUD();
+            showFeedback('wrong', '⏰ Balon lolos! -1');
+
+            // Hapus semua balon
+            clearBalloons(true);
+
+            setTimeout(() => {
+                state.isProcessing = false;
+                if (state.lives <= 0) {
+                    endGame();
+                    return;
+                }
+                if (!state.gameEnded) {
+                    state.currentQuestion++;
+                    updateHUD();
+                    if (state.currentQuestion < TOTAL_QUESTIONS) {
+                        spawnBalloons();
+                    } else {
+                        endGame();
+                    }
+                }
+            }, 400);
+        }
+
+        // ============================================================
+        //  END GAME
+        // ============================================================
+        function endGame() {
+            if (state.gameEnded) return;
+            state.gameEnded = true;
+            state.isPlaying = false;
+            state.isProcessing = true;
+
+            if (state.animationId) {
+                cancelAnimationFrame(state.animationId);
+                state.animationId = null;
+            }
+
+            clearBalloons(true);
+
+            const total = state.correctCount + state.wrongCount;
+            const percentage = total > 0 ? Math.round((state.correctCount / total) * 100) : 0;
+
+            let title = '🏁 Selesai!';
+            if (percentage >= 90) title = '🏆 Luar Biasa!';
+            else if (percentage >= 70) title = '👏 Bagus!';
+            else if (percentage >= 50) title = '📚 Terus Belajar!';
+            else title = '💪 Coba Lagi!';
+
+            resultTitle.textContent = title;
+            finalScore.textContent = percentage + '%';
+            finalStats.textContent = `✅ ${state.correctCount} benar · ❌ ${state.wrongCount} salah`;
+            finalDetail.textContent = `dari ${total} soal terjawab (${TOTAL_QUESTIONS} total)`;
+
+            gameOverOverlay.classList.add('active');
+            playGameOverSound();
+        }
+
+        // ============================================================
+        //  START GAME
+        // ============================================================
+        function startGame() {
+            state.score = 0;
+            state.lives = MAX_LIVES;
+            state.correctCount = 0;
+            state.wrongCount = 0;
+            state.currentQuestion = 0;
+            state.isPlaying = true;
+            state.isProcessing = false;
+            state.gameEnded = false;
+            state.balloonIdCounter = 0;
+            state.activeBalloons = [];
+            state.currentEntry = null;
+            state.currentOptions = [];
+            state.time = 0;
+
+            if (state.animationId) {
+                cancelAnimationFrame(state.animationId);
+                state.animationId = null;
+            }
+
+            gameOverOverlay.classList.remove('active');
+            clearBalloons(true);
+            updateHUD();
+            feedbackEl.className = 'feedback';
+
+            // Generate 50 soal acak
+            state.questions = generateQuestions();
+
+            // Mulai ronde pertama
+            setTimeout(() => {
+                spawnBalloons();
+            }, 250);
+        }
+
+        // ============================================================
+        //  SOUND EFFECTS
+        // ============================================================
+        let audioCtx = null;
+
+        function getAudioContext() {
+            if (!audioCtx) {
+                audioCtx = new(window.AudioContext || window.webkitAudioContext)();
+            }
+            return audioCtx;
+        }
+
+        function playPopSound(correct) {
+            try {
+                const ctx = getAudioContext();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+
+                if (correct) {
+                    osc.frequency.setValueAtTime(880, ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(1320, ctx.currentTime + 0.12);
+                    gain.gain.setValueAtTime(0.2, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.15);
+                    osc.start(ctx.currentTime);
+                    osc.stop(ctx.currentTime + 0.15);
+                } else {
+                    osc.frequency.setValueAtTime(440, ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(220, ctx.currentTime + 0.2);
+                    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.2);
+                    osc.start(ctx.currentTime);
+                    osc.stop(ctx.currentTime + 0.2);
+                }
+            } catch (e) { /* silent */ }
+        }
+
+        function playGameOverSound() {
+            try {
+                const ctx = getAudioContext();
+                const notes = [523, 494, 440, 392];
+                notes.forEach((freq, i) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.15);
+                    gain.gain.setValueAtTime(0.12, ctx.currentTime + i * 0.15);
+                    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + i * 0.15 + 0.2);
+                    osc.start(ctx.currentTime + i * 0.15);
+                    osc.stop(ctx.currentTime + i * 0.15 + 0.2);
+                });
+            } catch (e) { /* silent */ }
+        }
+
+        // ============================================================
+        //  RESIZE HANDLER
+        // ============================================================
+        let resizeTimeout;
+
+        function handleResize() {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(() => {
+                const w = area.clientWidth || 600;
+                const size = Math.min(68, w / 6.2);
+                state.activeBalloons.forEach(b => {
+                    if (b.el && b.alive) {
+                        b.el.style.width = size + 'px';
+                        b.el.style.height = size * 1.28 + 'px';
+                        const body = b.el.querySelector('.balloon-body');
+                        if (body) body.style.fontSize = Math.max(10, size * 0.26) + 'px';
+                    }
+                });
+            }, 150);
+        }
+
+        // ============================================================
+        //  INIT
+        // ============================================================
+        restartBtn.addEventListener('click', startGame);
+        window.addEventListener('resize', handleResize);
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                if (state.animationId) {
+                    cancelAnimationFrame(state.animationId);
+                    state.animationId = null;
+                }
+            } else {
+                if (state.isPlaying && !state.gameEnded && !state.animationId) {
+                    animateBalloons();
+                }
+            }
+        });
+
+        // Start!
+        startGame();
+
+        console.log('🎈 Balon Hanzi 50 Soal (6 pilihan) dimulai!');
+        console.log(`📚 ${VOCAB.length} kosakata tersedia.`);
+        console.log(`🎯 ${TOTAL_QUESTIONS} soal acak dengan ${OPTIONS_COUNT} pilihan.`);
+        console.log('✨ Fitur: gerakan samping, langsung lanjut setelah tembak.');
+    </script>
+
+</body>
+</html>
